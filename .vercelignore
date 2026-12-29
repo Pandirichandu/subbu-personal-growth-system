@@ -1,0 +1,13 @@
+# Keep private spreadsheets, datasets, Power BI scripts, and local server off Vercel
+data/
+powerbi/
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.py
+*.bat
+README.md
+.gitignore
+__pycache__/
+~$*

@@ -766,8 +766,10 @@ function saveState() {
 }
 
 async function initServerSync() {
-  if (!location.protocol.startsWith("http")) {
-    setSyncStatus("", "Local Mode (CSV Export)");
+  const isLocalHost = location.protocol.startsWith("http") &&
+    (location.hostname === "127.0.0.1" || location.hostname === "localhost");
+  if (!isLocalHost) {
+    setSyncStatus("", location.protocol.startsWith("http") ? "Private Browser Mode" : "Local Mode (CSV Export)");
     return;
   }
   try {
@@ -1293,8 +1295,12 @@ document.getElementById("csvImportInput").addEventListener("change", e => {
   reader.onload = () => {
     const lines = reader.result.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
     if (lines.length < 2) { toast("CSV has no data rows."); return; }
-    const hdr = parseCSVLine(lines[0]);
+    const hdr = parseCSVLine(lines[0]).map(h => h.trim());
     const idx = k => hdr.indexOf(k);
+    if (idx("Date") === -1 || idx("ActivityID") === -1) {
+      toast("Invalid CSV: missing Date or ActivityID column.");
+      return;
+    }
     let count = 0;
     for (let i = 1; i < lines.length; i++) {
       const cols = parseCSVLine(lines[i]);

@@ -2,7 +2,7 @@
   "name": "Lifetime Growth Tracker",
   "short_name": "GrowthTracker",
   "description": "Private single-person lifetime personal growth & daily habit tracker starting Jan 1, 2027.",
-  "start_url": "./Quick_Tracker_App.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
