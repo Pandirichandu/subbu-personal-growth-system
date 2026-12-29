@@ -534,7 +534,7 @@
         <div class="prog-title" id="progTitle">Daily Rules Progress</div>
         <div class="prog-badges">
           <span class="pill pill-streak" id="pillStreak">🔥 Streak: 0 days</span>
-          <span class="pill pill-pct" id="pillPct">0 / 8 (0%)</span>
+          <span class="pill pill-pct" id="pillPct">0 / 7 (0%)</span>
         </div>
       </div>
       <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
@@ -641,7 +641,7 @@
     <div class="dash-card">
       <div class="dash-hdr">
         <h3>Edit Habits, Targets &amp; Rules (Permanent &amp; Flexible)</h3>
-        <span class="muted">Toggle Active off to pause Screen Time or any habit anytime</span>
+        <span class="muted">Toggle Active off to pause any habit anytime</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -697,8 +697,7 @@ const DEFAULT_ACTIVITIES = [
   { id:"ACT04", name:"Study Stocks / Market", category:"Finance", group:"Core", target:30, unit:"min", ruleType:"MIN", active:true, rule:"At least 30 min stock market / finance study", es:"Al menos 30 min de estudio de bolsa y finanzas" },
   { id:"ACT05", name:"Water Intake", category:"Health", group:"Core", target:3.5, unit:"L", ruleType:"MIN", active:true, rule:"At least 3.5 liters of water", es:"Al menos 3.5 litros de agua al día" },
   { id:"ACT06", name:"Enough Sleep", category:"Health", group:"Core", target:6.5, unit:"hrs", ruleType:"MIN", active:true, rule:"At least 6.5 hrs sleep (target: bed by 11 PM)", es:"Al menos 6.5 h de sueño — dormir antes de las 11 PM" },
-  { id:"ACT07", name:"Self-Control (Clean Day)", category:"Discipline", group:"Core", target:1, unit:"clean", ruleType:"BINARY", active:true, rule:"Clean day — avoided masturbation", es:"Día limpio — autocontrol" },
-  { id:"ACT10", name:"Screen Time", category:"Health", group:"Optional", target:2.5, unit:"hrs", ruleType:"MAX", active:true, rule:"Keep non-work screen time at or below 2.5 hrs", es:"Máximo 2.5 h de pantalla al día (puedes desactivarlo en Ajustes)" }
+  { id:"ACT07", name:"Self-Control (Clean Day)", category:"Discipline", group:"Core", target:1, unit:"clean", ruleType:"BINARY", active:true, rule:"Clean day — avoided masturbation", es:"Día limpio — autocontrol" }
 ];
 
 function loadState() {
@@ -707,9 +706,9 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       const loadedActs = parsed.activities && parsed.activities.length ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES);
-      // Drop removed habits (ACT08, ACT09) & migrate legacy hints to Spanish
+      // Drop removed habits (ACT08, ACT09, ACT10) & migrate legacy hints to Spanish
       const migratedActs = loadedActs
-        .filter(a => a.id !== "ACT08" && a.id !== "ACT09")
+        .filter(a => a.id !== "ACT08" && a.id !== "ACT09" && a.id !== "ACT10")
         .map(a => {
           const def = DEFAULT_ACTIVITIES.find(d => d.id === a.id);
           const hasTelugu = /[\u0C00-\u0C7F]/.test(a.es || a.te || "");
@@ -1073,7 +1072,7 @@ document.getElementById("btnVoice").addEventListener("click", () => {
   rec.onresult = (ev) => {
     const txt = ev.results[0][0].transcript.toLowerCase();
     const matched = applyVoiceTranscript(txt);
-    vs.textContent = `Heard: "${txt}" → Logged ${matched.length ? matched.join(", ") : "no matching habits (try mentioning workout, eggs, water, sleep, study, stocks, clean, screen time)"}.`;
+    vs.textContent = `Heard: "${txt}" → Logged ${matched.length ? matched.join(", ") : "no matching habits (try mentioning workout, eggs, water, sleep, study, stocks, clean)"}.`;
     renderChecklist(true);
   };
   rec.onerror = (ev) => { vs.textContent = "Voice error: " + ev.error; };
@@ -1091,8 +1090,7 @@ function applyVoiceTranscript(txt) {
     { id:"ACT04", re:/(stock|market|share|trading)/i, num:/(stock|market)[^\d]{0,12}(\d+(?:\.\d+)?)/i, group:2 },
     { id:"ACT05", re:/(water|drink|drank|hydrat)/i, num:/(\d+(?:\.\d+)?)\s*(l|liter|litre)/i },
     { id:"ACT06", re:/(sleep|slept)/i, num:/(\d+(?:\.\d+)?)\s*(hour|hr|hrs)/i },
-    { id:"ACT07", re:/(clean|no fap|self[\s-]control|discipline)/i },
-    { id:"ACT10", re:/(screen)/i, num:/(\d+(?:\.\d+)?)\s*(hour|hr|hrs)/i }
+    { id:"ACT07", re:/(clean|no fap|self[\s-]control|discipline)/i }
   ];
   for (const r of rules) {
     if (!r.re.test(txt)) continue;
@@ -1486,7 +1484,7 @@ document.getElementById("jsonImportInput").addEventListener("change", e => {
   e.target.value = "";
 });
 document.getElementById("btnResetDefaults").onclick = () => {
-  if (!confirm("Restore default 8 rules? (Your daily logs will NOT be deleted.)")) return;
+  if (!confirm("Restore default 7 rules? (Your daily logs will NOT be deleted.)")) return;
   state.activities = structuredClone(DEFAULT_ACTIVITIES);
   saveState();
   renderSettings();
