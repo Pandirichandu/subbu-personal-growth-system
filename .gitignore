@@ -1,0 +1,15 @@
+# Excel temporary lock files
+~$*.xlsx
+~$*.xlsm
+~$*.xls
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Auto-sync atomic write temp files
+data/*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db

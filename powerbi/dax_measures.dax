@@ -1,0 +1,217 @@
+// =============================================================================
+// DAX MEASURES LIBRARY — LIFETIME PERSONAL GROWTH TRACKER
+// Create a blank table named "_Measures" in Power BI Desktop (Home -> Enter data)
+// and paste these measures one by one!
+//
+// Model Relationships:
+//   Dim_Calendar[Date] (1)  -----> (*) Fact_DailyLog[Date]
+//   Dim_Activities[ActivityID] (1) -> (*) Fact_DailyLog[ActivityID]
+// =============================================================================
+
+// ── CORE COUNTS & COMPLETION ─────────────────────────────────────────────────
+
+Total Entries =
+COUNTROWS ( Fact_DailyLog )
+
+Days Logged =
+DISTINCTCOUNT ( Fact_DailyLog[Date] )
+
+Active Habits =
+CALCULATE ( COUNTROWS ( Dim_Activities ), Dim_Activities[Active] = "Yes" )
+
+Rules Met =
+CALCULATE ( SUM ( Fact_DailyLog[Score] ) )
+
+Rules Missed =
+[Total Entries] - [Rules Met]
+
+Rule Pass % =
+DIVIDE ( [Rules Met], [Total Entries], 0 )
+
+Daily Avg Score % =
+AVERAGEX (
+    VALUES ( Fact_DailyLog[Date] ),
+    CALCULATE ( [Rule Pass %] )
+)
+
+Perfect Days =
+COUNTROWS (
+    FILTER (
+        VALUES ( Fact_DailyLog[Date] ),
+        CALCULATE ( [Rule Pass %] ) = 1
+            && CALCULATE ( [Total Entries] ) > 0
+    )
+)
+
+Perfect Day Rate % =
+DIVIDE ( [Perfect Days], [Days Logged], 0 )
+
+
+// ── ACTUAL vs TARGET ─────────────────────────────────────────────────────────
+
+Avg Actual Value =
+AVERAGE ( Fact_DailyLog[ActualValue] )
+
+Target Value =
+AVERAGE ( Dim_Activities[TargetValue] )
+
+Target Achievement % =
+VAR RuleType = SELECTEDVALUE ( Dim_Activities[RuleType] )
+VAR Act = [Avg Actual Value]
+VAR Tgt = [Target Value]
+RETURN
+    IF (
+        ISBLANK ( Act ) || ISBLANK ( Tgt ) || Tgt = 0,
+        BLANK (),
+        IF ( RuleType = "MAX", DIVIDE ( Tgt, Act, 0 ), DIVIDE ( Act, Tgt, 0 ) )
+    )
+
+
+// ── STREAK TRACKING (LIFETIME — NEVER RESETS AT YEAR END!) ───────────────────
+
+Best Perfect Streak =
+VAR LoggedDates =
+    FILTER (
+        VALUES ( Dim_Calendar[Date] ),
+        CALCULATE ( [Total Entries] ) > 0
+    )
+VAR WithPerfect =
+    ADDCOLUMNS (
+        LoggedDates,
+        "@IsPerfect", IF ( CALCULATE ( [Rule Pass %] ) = 1, 1, 0 )
+    )
+VAR Streaks =
+    ADDCOLUMNS (
+        WithPerfect,
+        "@StreakLen",
+        VAR CurDate = [Date]
+        VAR LastMiss =
+            MAXX (
+                FILTER ( WithPerfect, [Date] <= CurDate && [@IsPerfect] = 0 ),
+                [Date]
+            )
+        RETURN
+            IF (
+                [@IsPerfect] = 0,
+                0,
+                COUNTROWS (
+                    FILTER ( WithPerfect, [Date] <= CurDate && [Date] > LastMiss )
+                )
+            )
+    )
+RETURN
+    MAXX ( Streaks, [@StreakLen] )
+
+Current Perfect Streak =
+VAR LoggedDates =
+    FILTER (
+        ALL ( Dim_Calendar[Date] ),
+        CALCULATE ( [Total Entries] ) > 0
+    )
+VAR LatestDate = MAXX ( LoggedDates, [Date] )
+VAR LastMiss =
+    MAXX (
+        FILTER (
+            LoggedDates,
+            [Date] <= LatestDate && CALCULATE ( [Rule Pass %] ) < 1
+        ),
+        [Date]
+    )
+RETURN
+    IF (
+        ISBLANK ( LatestDate ),
+        0,
+        COUNTROWS (
+            FILTER (
+                LoggedDates,
+                [Date] <= LatestDate && [Date] > LastMiss
+            )
+        )
+    )
+
+Habit Current Streak =
+VAR LoggedDates =
+    FILTER (
+        ALL ( Dim_Calendar[Date] ),
+        NOT ISBLANK ( CALCULATE ( [Total Entries] ) )
+    )
+VAR LatestDate = MAXX ( LoggedDates, [Date] )
+VAR LastMiss =
+    MAXX (
+        FILTER (
+            LoggedDates,
+            [Date] <= LatestDate && CALCULATE ( SUM ( Fact_DailyLog[Score] ) ) = 0
+        ),
+        [Date]
+    )
+RETURN
+    IF (
+        ISBLANK ( LatestDate ),
+        0,
+        COUNTROWS ( FILTER ( LoggedDates, [Date] <= LatestDate && [Date] > LastMiss ) )
+    )
+
+
+// ── TIME INTELLIGENCE: WEEKLY, MONTHLY, YEARLY, YoY, LIFETIME ────────────────
+
+Rolling 7D Pass % =
+VAR MaxD = MAX ( Dim_Calendar[Date] )
+RETURN
+    CALCULATE (
+        [Rule Pass %],
+        DATESINPERIOD ( Dim_Calendar[Date], MaxD, -7, DAY )
+    )
+
+Rolling 30D Pass % =
+VAR MaxD = MAX ( Dim_Calendar[Date] )
+RETURN
+    CALCULATE (
+        [Rule Pass %],
+        DATESINPERIOD ( Dim_Calendar[Date], MaxD, -30, DAY )
+    )
+
+MTD Pass % =
+CALCULATE ( [Rule Pass %], DATESMTD ( Dim_Calendar[Date] ) )
+
+YTD Pass % =
+CALCULATE ( [Rule Pass %], DATESYTD ( Dim_Calendar[Date] ) )
+
+Prev Year Pass % =
+CALCULATE ( [Rule Pass %], SAMEPERIODLASTYEAR ( Dim_Calendar[Date] ) )
+
+YoY Change (pp) =
+VAR Cur = [Rule Pass %]
+VAR Prev = [Prev Year Pass %]
+RETURN
+    IF ( ISBLANK ( Prev ) || Prev = 0, BLANK (), Cur - Prev )
+
+Lifetime Pass % =
+CALCULATE ( [Rule Pass %], ALL ( Dim_Calendar ) )
+
+MoM Change (pp) =
+VAR PrevM = CALCULATE ( [Rule Pass %], DATEADD ( Dim_Calendar[Date], -1, MONTH ) )
+RETURN
+    IF ( ISBLANK ( PrevM ) || PrevM = 0, BLANK (), [Rule Pass %] - PrevM )
+
+
+// ── RANKING & STATUS LABELS ──────────────────────────────────────────────────
+
+Habit Consistency Rank =
+RANKX (
+    ALL ( Dim_Activities[ActivityName] ),
+    [Rule Pass %],
+    ,
+    DESC,
+    DENSE
+)
+
+Status Badge =
+VAR p = [Rule Pass %]
+RETURN
+    SWITCH (
+        TRUE (),
+        [Total Entries] = 0, "No Data",
+        p >= 0.85, "STRONG",
+        p >= 0.65, "BUILDING",
+        "FOCUS"
+    )
