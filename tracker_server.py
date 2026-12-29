@@ -101,7 +101,7 @@ def sync_state_to_disk(payload: dict) -> dict:
             "Yes" if a.get("active", True) else "No",
             idx,
             a.get("rule", ""),
-            a.get("te", ""),
+            a.get("es", a.get("te", "")),
         ])
 
     # 2. Build daily_log_fact.csv

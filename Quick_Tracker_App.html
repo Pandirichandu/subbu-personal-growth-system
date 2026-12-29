@@ -328,7 +328,7 @@
     border-radius: 7px;
   }
   .habit-card.done .rule-box { background: var(--emerald-lt); border-color: #6ee7b7; color: var(--emerald-dk); }
-  .telugu-hint { font-size: 0.78rem; color: #475569; margin-top: 4px; font-style: italic; }
+  .spanish-hint { font-size: 0.78rem; color: #475569; margin-top: 4px; font-style: italic; }
   .rule-warn { font-size: 0.76rem; color: var(--red); font-weight: 700; margin-top: 4px; }
 
   .habit-controls {
@@ -628,7 +628,7 @@
       <div class="dash-hdr"><h3>Preferences &amp; Reminders</h3></div>
       <div class="switch-row">
         <label><input type="checkbox" id="optAutoDash" checked /> Auto-open Dashboard when all habits are completed</label>
-        <label><input type="checkbox" id="optTelugu" checked /> Show Telugu rule hints</label>
+        <label><input type="checkbox" id="optSpanish" checked /> Show Spanish rule hints</label>
         <label><input type="checkbox" id="optStrict" checked /> Strictly validate numeric actual values against rules</label>
       </div>
       <div class="switch-row">
@@ -691,16 +691,16 @@
 const STORAGE_KEY = "lifetime_growth_tracker_v1";
 
 const DEFAULT_ACTIVITIES = [
-  { id:"ACT01", name:"Exercise / Workout", category:"Fitness", group:"Core", target:60, unit:"min", ruleType:"MIN", active:true, rule:"At least 1 hour (60 min) exercise or workout", te:"రోజు కనీసం 1 గంట వర్కవుట్ / ఎక్సర్‌సైజ్" },
-  { id:"ACT02", name:"Protein Intake", category:"Health", group:"Core", target:2, unit:"eggs", ruleType:"MIN", active:true, rule:"Minimum 2 eggs per day (or equivalent protein)", te:"రోజు కనీసం 2 గుడ్లు" },
-  { id:"ACT03", name:"Study New Tech / Language", category:"Learning", group:"Core", target:30, unit:"min", ruleType:"MIN", active:true, rule:"At least 30 min focused study (tech or language)", te:"కనీసం 30 నిమిషాల స్టడీ" },
-  { id:"ACT04", name:"Study Stocks / Market", category:"Finance", group:"Core", target:30, unit:"min", ruleType:"MIN", active:true, rule:"At least 30 min stock market / finance study", te:"కనీసం 30 నిమిషాలు స్టాక్ మార్కెట్ స్టడీ" },
-  { id:"ACT05", name:"Water Intake", category:"Health", group:"Core", target:3.5, unit:"L", ruleType:"MIN", active:true, rule:"At least 3.5 liters of water", te:"కనీసం 3.5 లీటర్ల నీళ్ళు" },
-  { id:"ACT06", name:"Enough Sleep", category:"Health", group:"Core", target:6.5, unit:"hrs", ruleType:"MIN", active:true, rule:"At least 6.5 hrs sleep (target: bed by 11 PM)", te:"కనీసం 6.5 గంటల నిద్ర — రాత్రి 11 లోపు పడుకోవాలి" },
-  { id:"ACT07", name:"Self-Control (Clean Day)", category:"Discipline", group:"Core", target:1, unit:"clean", ruleType:"BINARY", active:true, rule:"Clean day — avoided masturbation", te:"క్లీన్ డే — సెల్ఫ్ కంట్రోల్" },
-  { id:"ACT08", name:"Communication Practice", category:"Career", group:"Growth", target:15, unit:"min", ruleType:"MIN", active:true, rule:"At least 15 min speaking / communication practice", te:"కనీసం 15 నిమిషాలు కమ్యూనికేషన్ ప్రాక్టీస్" },
-  { id:"ACT09", name:"Job Applications", category:"Career", group:"Growth", target:2, unit:"apps", ruleType:"MIN", active:true, rule:"Submit at least 2 quality job applications", te:"రోజు కనీసం 2 జాబ్ అప్లికేషన్స్" },
-  { id:"ACT10", name:"Screen Time", category:"Health", group:"Optional", target:2.5, unit:"hrs", ruleType:"MAX", active:true, rule:"Keep non-work screen time at or below 2.5 hrs", te:"రోజుకు 2.5 గంటలలోపే స్క్రీన్ టైమ్ (Settings లో off చేయొచ్చు)" }
+  { id:"ACT01", name:"Exercise / Workout", category:"Fitness", group:"Core", target:60, unit:"min", ruleType:"MIN", active:true, rule:"At least 1 hour (60 min) exercise or workout", es:"Al menos 1 hora (60 min) de ejercicio o entrenamiento diario" },
+  { id:"ACT02", name:"Protein Intake", category:"Health", group:"Core", target:2, unit:"eggs", ruleType:"MIN", active:true, rule:"Minimum 2 eggs per day (or equivalent protein)", es:"Mínimo 2 huevos al día (o proteína equivalente)" },
+  { id:"ACT03", name:"Study New Tech / Language", category:"Learning", group:"Core", target:30, unit:"min", ruleType:"MIN", active:true, rule:"At least 30 min focused study (tech or language)", es:"Al menos 30 min de estudio enfocado (tecnología o idioma)" },
+  { id:"ACT04", name:"Study Stocks / Market", category:"Finance", group:"Core", target:30, unit:"min", ruleType:"MIN", active:true, rule:"At least 30 min stock market / finance study", es:"Al menos 30 min de estudio de bolsa y finanzas" },
+  { id:"ACT05", name:"Water Intake", category:"Health", group:"Core", target:3.5, unit:"L", ruleType:"MIN", active:true, rule:"At least 3.5 liters of water", es:"Al menos 3.5 litros de agua al día" },
+  { id:"ACT06", name:"Enough Sleep", category:"Health", group:"Core", target:6.5, unit:"hrs", ruleType:"MIN", active:true, rule:"At least 6.5 hrs sleep (target: bed by 11 PM)", es:"Al menos 6.5 h de sueño — dormir antes de las 11 PM" },
+  { id:"ACT07", name:"Self-Control (Clean Day)", category:"Discipline", group:"Core", target:1, unit:"clean", ruleType:"BINARY", active:true, rule:"Clean day — avoided masturbation", es:"Día limpio — autocontrol" },
+  { id:"ACT08", name:"Communication Practice", category:"Career", group:"Growth", target:15, unit:"min", ruleType:"MIN", active:true, rule:"At least 15 min speaking / communication practice", es:"Al menos 15 min de práctica de comunicación" },
+  { id:"ACT09", name:"Job Applications", category:"Career", group:"Growth", target:2, unit:"apps", ruleType:"MIN", active:true, rule:"Submit at least 2 quality job applications", es:"Al menos 2 postulaciones de empleo al día" },
+  { id:"ACT10", name:"Screen Time", category:"Health", group:"Optional", target:2.5, unit:"hrs", ruleType:"MAX", active:true, rule:"Keep non-work screen time at or below 2.5 hrs", es:"Máximo 2.5 h de pantalla al día (puedes desactivarlo en Ajustes)" }
 ];
 
 function loadState() {
@@ -708,17 +708,28 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const loadedActs = parsed.activities && parsed.activities.length ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES);
+      // Migrate any legacy Telugu hints from prior browser storage to Spanish
+      const migratedActs = loadedActs.map(a => {
+        const def = DEFAULT_ACTIVITIES.find(d => d.id === a.id);
+        const hasTelugu = /[\u0C00-\u0C7F]/.test(a.es || a.te || "");
+        const es = (!a.es && def) || hasTelugu ? (def ? def.es : "") : (a.es || "");
+        const { te, ...rest } = a;
+        return Object.assign({}, rest, { es });
+      });
+      const parsedOpts = parsed.opts || {};
+      const spanish = parsedOpts.spanish !== undefined ? parsedOpts.spanish : (parsedOpts.telugu !== undefined ? parsedOpts.telugu : true);
       return {
-        activities: parsed.activities && parsed.activities.length ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES),
+        activities: migratedActs,
         logs: parsed.logs || {},     // { "2027-01-01": { notes:"", entries: { ACT01: { done: "Yes"|"No"|"", actual: number|"" } } } }
-        opts: Object.assign({ autoDash: true, telugu: true, strict: true, remTime: "21:00" }, parsed.opts || {})
+        opts: Object.assign({ autoDash: true, spanish: true, strict: true, remTime: "21:00" }, parsedOpts, { spanish })
       };
     }
   } catch (e) {}
   return {
     activities: structuredClone(DEFAULT_ACTIVITIES),
     logs: {},
-    opts: { autoDash: true, telugu: true, strict: true, remTime: "21:00" }
+    opts: { autoDash: true, spanish: true, strict: true, remTime: "21:00" }
   };
 }
 
@@ -950,7 +961,7 @@ function renderChecklist(scrollToSpotlight = false) {
       <div class="habit-main">
         <h4>${esc(a.name)} <span class="grp-tag grp-${a.group}">${a.group}</span></h4>
         <div class="rule-box">📌 RULE: ${esc(a.rule)}</div>
-        ${state.opts.telugu && a.te ? `<div class="telugu-hint">${esc(a.te)}</div>` : ""}
+        ${state.opts.spanish && a.es ? `<div class="spanish-hint">${esc(a.es)}</div>` : ""}
         ${res.reason ? `<div class="rule-warn">⚠ ${esc(res.reason)}</div>` : ""}
       </div>
       <div class="habit-controls">
@@ -1269,7 +1280,7 @@ function exportFactCSV() {
 function exportActCSV() {
   const rows = [["ActivityID","ActivityName","Category","Group","TargetValue","Unit","RuleType","Active","SortOrder","RuleDescription","MotivationNote"]];
   state.activities.forEach((a, i) => {
-    rows.push([a.id, a.name, a.category || "Growth", a.group, a.target, a.unit, a.ruleType, a.active ? "Yes" : "No", i + 1, a.rule, a.te || ""]);
+    rows.push([a.id, a.name, a.category || "Growth", a.group, a.target, a.unit, a.ruleType, a.active ? "Yes" : "No", i + 1, a.rule, a.es || ""]);
   });
   downloadFile("activities_config.csv", rows.map(r => r.map(csvEsc).join(",")).join("\n"));
   toast("Exported activities_config.csv!");
@@ -1354,7 +1365,7 @@ document.getElementById("btnClearAll").onclick = () => {
 // ── SETTINGS ────────────────────────────────────────────────────────────────
 function renderSettings() {
   document.getElementById("optAutoDash").checked = state.opts.autoDash;
-  document.getElementById("optTelugu").checked = state.opts.telugu;
+  document.getElementById("optSpanish").checked = state.opts.spanish;
   document.getElementById("optStrict").checked = state.opts.strict;
   document.getElementById("optRemTime").value = state.opts.remTime || "21:00";
 
@@ -1404,9 +1415,9 @@ function renderSettings() {
   });
 }
 
-["optAutoDash", "optTelugu", "optStrict"].forEach(id => {
+["optAutoDash", "optSpanish", "optStrict"].forEach(id => {
   document.getElementById(id).addEventListener("change", e => {
-    const key = id === "optAutoDash" ? "autoDash" : id === "optTelugu" ? "telugu" : "strict";
+    const key = id === "optAutoDash" ? "autoDash" : id === "optSpanish" ? "spanish" : "strict";
     state.opts[key] = e.target.checked;
     saveState();
   });
@@ -1450,7 +1461,7 @@ document.getElementById("btnAddHabit").onclick = () => {
     ruleType: document.getElementById("newType").value,
     active: true,
     rule: document.getElementById("newRule").value.trim() || `Complete ${name} daily`,
-    te: ""
+    es: ""
   });
   saveState();
   document.getElementById("newName").value = "";

@@ -1,4 +1,4 @@
-const CACHE_NAME = "lifetime-growth-tracker-v3";
+const CACHE_NAME = "lifetime-growth-tracker-v4";
 const ASSETS = [
   "./",
   "./Quick_Tracker_App.html",
