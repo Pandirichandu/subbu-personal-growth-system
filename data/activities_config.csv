@@ -6,6 +6,4 @@ ACT04,Study Stocks / Market,Finance,Core,30,min,MIN,Yes,4,At least 30 min stock 
 ACT05,Water Intake,Health,Core,3.5,L,MIN,Yes,5,At least 3.5 liters of water,"Hydration boosts energy, clarity & recovery"
 ACT06,Enough Sleep,Health,Core,6.5,hrs,MIN,Yes,6,At least 6.5 hrs sleep (target: in bed by 11 PM),Rest well to win tomorrow
 ACT07,Self-Control (Clean Day),Discipline,Core,1,clean,BINARY,Yes,7,Clean day — avoided masturbation,Self-control is the foundation of discipline
-ACT08,Communication Practice,Career,Growth,15,min,MIN,Yes,8,At least 15 min speaking / communication practice,Clear communication multiplies career growth
-ACT09,Job Applications,Career,Growth,2,apps,MIN,Yes,9,Submit at least 2 quality job applications,Daily action builds unstoppable momentum
-ACT10,Screen Time,Health,Optional,2.5,hrs,MAX,Yes,10,Keep non-work screen time at or below 2.5 hrs,Protect your attention for meaningful goals
+ACT10,Screen Time,Health,Optional,2.5,hrs,MAX,Yes,8,Keep non-work screen time at or below 2.5 hrs,Protect your attention for meaningful goals
